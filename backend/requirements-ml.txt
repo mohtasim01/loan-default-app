@@ -1,0 +1,6 @@
+# Extra packages to re-run the research scripts in notebooks/
+-r requirements.txt
+pandas>=2.1
+scikit-learn>=1.4
+imbalanced-learn>=0.12
+matplotlib>=3.8

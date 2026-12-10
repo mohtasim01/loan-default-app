@@ -1,0 +1,371 @@
+{
+  "inputs": [
+    "loan_limit",
+    "Gender",
+    "approv_in_adv",
+    "loan_type",
+    "loan_purpose",
+    "Credit_Worthiness",
+    "open_credit",
+    "business_or_commercial",
+    "loan_amount",
+    "term",
+    "Neg_ammortization",
+    "interest_only",
+    "lump_sum_payment",
+    "property_value",
+    "occupancy_type",
+    "total_units",
+    "income",
+    "credit_type",
+    "Credit_Score",
+    "co-applicant_credit_type",
+    "age",
+    "submission_of_application",
+    "LTV",
+    "Region",
+    "dtir1"
+  ],
+  "trained_on": "2026-11-30",
+  "dataset": "Kaggle Loan Default Dataset (yasserh), 148,670 rows x 34 columns",
+  "cost_assumption": {
+    "false_negative": 5,
+    "false_positive": 1
+  },
+  "models": {
+    "leakage_aware": {
+      "file": "leakage_aware_xgb.json",
+      "version": "2.0",
+      "title": "Leakage-aware, cost-sensitive XGBoost (ours)",
+      "threshold": 0.17,
+      "encoder": {
+        "numeric": [
+          "loan_amount",
+          "term",
+          "property_value",
+          "income",
+          "Credit_Score",
+          "LTV",
+          "dtir1"
+        ],
+        "categorical": [
+          "loan_limit",
+          "Gender",
+          "approv_in_adv",
+          "loan_type",
+          "loan_purpose",
+          "Credit_Worthiness",
+          "open_credit",
+          "business_or_commercial",
+          "Neg_ammortization",
+          "interest_only",
+          "lump_sum_payment",
+          "occupancy_type",
+          "total_units",
+          "co-applicant_credit_type",
+          "age",
+          "submission_of_application",
+          "Region"
+        ],
+        "medians": {
+          "loan_amount": 296500.0,
+          "term": 360.0,
+          "property_value": 418000.0,
+          "income": 5760.0,
+          "Credit_Score": 699.0,
+          "LTV": 75.12254902,
+          "dtir1": 39.0
+        },
+        "modes": {
+          "loan_limit": "cf",
+          "Gender": "Joint",
+          "approv_in_adv": "nopre",
+          "loan_type": "type1",
+          "loan_purpose": "p3",
+          "Credit_Worthiness": "l1",
+          "open_credit": "nopc",
+          "business_or_commercial": "nob/c",
+          "Neg_ammortization": "not_neg",
+          "interest_only": "not_int",
+          "lump_sum_payment": "not_lpsm",
+          "occupancy_type": "pr",
+          "total_units": "1U",
+          "co-applicant_credit_type": "CIB",
+          "age": "45-54",
+          "submission_of_application": "to_inst",
+          "Region": "North"
+        },
+        "categories": {
+          "loan_limit": [
+            "cf",
+            "ncf"
+          ],
+          "Gender": [
+            "Female",
+            "Joint",
+            "Male",
+            "Sex Not Available"
+          ],
+          "approv_in_adv": [
+            "nopre",
+            "pre"
+          ],
+          "loan_type": [
+            "type1",
+            "type2",
+            "type3"
+          ],
+          "loan_purpose": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "Credit_Worthiness": [
+            "l1",
+            "l2"
+          ],
+          "open_credit": [
+            "nopc",
+            "opc"
+          ],
+          "business_or_commercial": [
+            "b/c",
+            "nob/c"
+          ],
+          "Neg_ammortization": [
+            "neg_amm",
+            "not_neg"
+          ],
+          "interest_only": [
+            "int_only",
+            "not_int"
+          ],
+          "lump_sum_payment": [
+            "lpsm",
+            "not_lpsm"
+          ],
+          "occupancy_type": [
+            "ir",
+            "pr",
+            "sr"
+          ],
+          "total_units": [
+            "1U",
+            "2U",
+            "3U",
+            "4U"
+          ],
+          "co-applicant_credit_type": [
+            "CIB",
+            "EXP"
+          ],
+          "age": [
+            "25-34",
+            "35-44",
+            "45-54",
+            "55-64",
+            "65-74",
+            "<25",
+            ">74"
+          ],
+          "submission_of_application": [
+            "not_inst",
+            "to_inst"
+          ],
+          "Region": [
+            "North",
+            "North-East",
+            "central",
+            "south"
+          ]
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.7988303216615431,
+        "precision": 0.4167424931756142,
+        "recall": 0.6438612933458294,
+        "f1": 0.5059841649788253,
+        "auc": 0.8177232063793999,
+        "tn": 18560,
+        "fp": 3846,
+        "fn": 1520,
+        "tp": 2748,
+        "expected_cost": 11446
+      },
+      "training_rows": 133370,
+      "notes": "15,300 label-determining artefact rows removed; rate_of_interest, Interest_rate_spread, Upfront_charges and credit_type are not used; threshold chosen on validation data to minimise 5*FN + 1*FP."
+    },
+    "paper_baseline": {
+      "file": "paper_baseline_xgb.json",
+      "version": "1.0",
+      "title": "Paper-style XGBoost trained on the leaky data (comparison only)",
+      "threshold": 0.5,
+      "encoder": {
+        "numeric": [
+          "loan_amount",
+          "term",
+          "property_value",
+          "income",
+          "Credit_Score",
+          "LTV",
+          "dtir1"
+        ],
+        "categorical": [
+          "loan_limit",
+          "Gender",
+          "approv_in_adv",
+          "loan_type",
+          "loan_purpose",
+          "Credit_Worthiness",
+          "open_credit",
+          "business_or_commercial",
+          "Neg_ammortization",
+          "interest_only",
+          "lump_sum_payment",
+          "occupancy_type",
+          "total_units",
+          "credit_type",
+          "co-applicant_credit_type",
+          "age",
+          "submission_of_application",
+          "Region"
+        ],
+        "medians": {
+          "loan_amount": 296500.0,
+          "term": 360.0,
+          "property_value": 418000.0,
+          "income": 5760.0,
+          "Credit_Score": 699.0,
+          "LTV": 75.11160714,
+          "dtir1": 39.0
+        },
+        "modes": {
+          "loan_limit": "cf",
+          "Gender": "Male",
+          "approv_in_adv": "nopre",
+          "loan_type": "type1",
+          "loan_purpose": "p3",
+          "Credit_Worthiness": "l1",
+          "open_credit": "nopc",
+          "business_or_commercial": "nob/c",
+          "Neg_ammortization": "not_neg",
+          "interest_only": "not_int",
+          "lump_sum_payment": "not_lpsm",
+          "occupancy_type": "pr",
+          "total_units": "1U",
+          "credit_type": "CIB",
+          "co-applicant_credit_type": "CIB",
+          "age": "45-54",
+          "submission_of_application": "to_inst",
+          "Region": "North"
+        },
+        "categories": {
+          "loan_limit": [
+            "cf",
+            "ncf"
+          ],
+          "Gender": [
+            "Female",
+            "Joint",
+            "Male",
+            "Sex Not Available"
+          ],
+          "approv_in_adv": [
+            "nopre",
+            "pre"
+          ],
+          "loan_type": [
+            "type1",
+            "type2",
+            "type3"
+          ],
+          "loan_purpose": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "Credit_Worthiness": [
+            "l1",
+            "l2"
+          ],
+          "open_credit": [
+            "nopc",
+            "opc"
+          ],
+          "business_or_commercial": [
+            "b/c",
+            "nob/c"
+          ],
+          "Neg_ammortization": [
+            "neg_amm",
+            "not_neg"
+          ],
+          "interest_only": [
+            "int_only",
+            "not_int"
+          ],
+          "lump_sum_payment": [
+            "lpsm",
+            "not_lpsm"
+          ],
+          "occupancy_type": [
+            "ir",
+            "pr",
+            "sr"
+          ],
+          "total_units": [
+            "1U",
+            "2U",
+            "3U",
+            "4U"
+          ],
+          "credit_type": [
+            "CIB",
+            "CRIF",
+            "EQUI",
+            "EXP"
+          ],
+          "co-applicant_credit_type": [
+            "CIB",
+            "EXP"
+          ],
+          "age": [
+            "25-34",
+            "35-44",
+            "45-54",
+            "55-64",
+            "65-74",
+            "<25",
+            ">74"
+          ],
+          "submission_of_application": [
+            "not_inst",
+            "to_inst"
+          ],
+          "Region": [
+            "North",
+            "North-East",
+            "central",
+            "south"
+          ]
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.899004506625412,
+        "precision": 0.9289823447728626,
+        "recall": 0.6390556768558951,
+        "f1": 0.7572156196943973,
+        "auc": 0.8957976533792609,
+        "tn": 22048,
+        "fp": 358,
+        "fn": 2645,
+        "tp": 4683,
+        "expected_cost": 13583
+      },
+      "training_rows": 148670,
+      "notes": "Keeps the artefact rows and credit_type, like the base paper."
+    }
+  }
+}

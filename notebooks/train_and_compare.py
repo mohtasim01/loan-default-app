@@ -8,20 +8,16 @@ Paper   : Khoong T.W. et al., "Financial Institutions Loan Default Prediction Us
 What this script does (run from project root:  python notebooks/train_and_compare.py)
   PART A  Reproduce the paper (Scenario A - same 5 models: RF, XGBoost, DT, KNN, LR)
           using the paper's own preprocessing, then compare our metrics with theirs.
-  PART B  Build ONE deployable model (sklearn Pipeline = preprocessing + XGBoost)
-          and save it to backend/models/model_bundle.joblib for the Flask API.
+  (The deployed models are trained separately by notebooks/train_deploy_models.py,
+   the novelty experiments live in notebooks/novelty_experiments.py.)
 """
 from pathlib import Path
-import json
 
-import joblib
 import numpy as np
 import pandas as pd
 import matplotlib
 matplotlib.use("Agg")                      # draw plots to files, no window needed
 import matplotlib.pyplot as plt
-from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
 from sklearn.metrics import (accuracy_score, precision_score, recall_score,
                              f1_score, roc_auc_score, confusion_matrix,
                              ConfusionMatrixDisplay)
@@ -30,16 +26,13 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import LabelEncoder, OneHotEncoder, StandardScaler
+from sklearn.preprocessing import LabelEncoder, StandardScaler
 from xgboost import XGBClassifier
 
 ROOT = Path(__file__).resolve().parent.parent          # project root folder
 DATA = ROOT / "data" / "Loan_Default.csv"
 DOCS = ROOT / "docs"
-MODELS = ROOT / "backend" / "models"
 DOCS.mkdir(exist_ok=True)
-MODELS.mkdir(parents=True, exist_ok=True)
 SEED = 42                                              # same random_state as the paper
 
 # ----------------------------------------------------------------------------
@@ -75,8 +68,6 @@ for c in ["property_value", "income", "LTV", "dtir1"]:
     df = df[(df[c] >= q1 - 1.5 * iqr) & (df[c] <= q3 + 1.5 * iqr)]
 print("After cleaning:", df.shape, "(paper: 121,203 x 27)")
 
-# keep a clean copy (text categories) for the deployable pipeline in PART B
-clean = df.copy()
 
 # 2d. label encoding of categorical columns (paper's choice)
 enc = df.copy()
@@ -144,72 +135,4 @@ comparison.to_csv(DOCS / "paper_vs_ours.csv", index=False)
 wide = comparison.pivot_table(index="Model", columns="Metric", values=["Ours", "Paper"])
 print("\n", wide.round(4).to_string())
 
-# ----------------------------------------------------------------------------
-# 4. PART B - DEPLOYABLE MODEL (raw form values in -> prediction out)
-#    Preprocessing is INSIDE the pipeline, so Flask can send raw text/numbers.
-# ----------------------------------------------------------------------------
-Xc = clean.drop(columns=[TARGET])
-yc = clean[TARGET]
-Xc_tr, Xc_te, yc_tr, yc_te = train_test_split(Xc, yc, test_size=0.2,
-                                              random_state=SEED, stratify=yc)
-preprocess = ColumnTransformer([
-    ("num", SimpleImputer(strategy="median"), num_cols),
-    ("cat", Pipeline([("impute", SimpleImputer(strategy="most_frequent")),
-                      ("onehot", OneHotEncoder(handle_unknown="ignore"))]), cat_cols),
-])
-pipeline = Pipeline([
-    ("preprocess", preprocess),
-    ("model", XGBClassifier(n_estimators=300, max_depth=6, learning_rate=0.1,
-                            eval_metric="logloss", random_state=SEED, n_jobs=-1)),
-])
-pipeline.fit(Xc_tr, yc_tr)
-p = pipeline.predict(Xc_te)
-deploy_metrics = dict(Accuracy=accuracy_score(yc_te, p), Precision=precision_score(yc_te, p),
-                      Recall=recall_score(yc_te, p), F1=f1_score(yc_te, p),
-                      AUC=roc_auc_score(yc_te, pipeline.predict_proba(Xc_te)[:, 1]))
-print("\nDeployable pipeline:", {k: round(v, 4) for k, v in deploy_metrics.items()})
-
-# input schema for the Angular form (name, type, options / ranges)
-schema = []
-for c in Xc.columns:
-    if c in cat_cols:
-        schema.append(dict(name=c, kind="category",
-                           options=sorted(Xc[c].astype(str).unique().tolist())))
-    else:
-        schema.append(dict(name=c, kind="number",
-                           min=float(Xc[c].min()), max=float(Xc[c].max())))
-
-bundle = {"pipeline": pipeline, "features": list(Xc.columns), "task": "classification",
-          "classes": {"0": "Will repay", "1": "Likely to default"},
-          "model_version": "1.0", "metrics": deploy_metrics, "schema": schema}
-joblib.dump(bundle, MODELS / "model_bundle.joblib")
-(DOCS / "feature_schema.json").write_text(json.dumps(schema, indent=2))
-
-# same schema as TypeScript for the Angular form (Stage 9.1 of the lab manual)
-LABELS = {"approv_in_adv": "Approved in advance", "Neg_ammortization": "Negative amortization",
-          "LTV": "Loan-to-value ratio (%)", "dtir1": "Debt-to-income ratio (%)",
-          "term": "Term (months)", "income": "Monthly income",
-          "co-applicant_credit_type": "Co-applicant credit bureau",
-          "credit_type": "Credit bureau", "age": "Age group"}
-ts_fields = []
-for f in schema:
-    label = LABELS.get(f["name"], f["name"].replace("_", " ").replace("-", " ").strip().capitalize())
-    extra = (f", options: {json.dumps(f['options'])}" if f["kind"] == "category"
-             else f", min: {f['min']:g}, max: {f['max']:g}")
-    ts_fields.append(f"  {{ name: '{f['name']}', label: '{label}', kind: '{f['kind']}', "
-                     f"required: true{extra} }},")
-sample = Xc_te.head(1).iloc[0]
-sample_ts = ",\n".join(
-    f"  '{c}': {json.dumps(str(v)) if c in cat_cols else float(v)}" for c, v in sample.items())
-(ROOT / "frontend/src/app/feature-schema.ts").write_text(
-    "// AUTO-GENERATED by notebooks/train_and_compare.py - exact raw inputs of the model\n"
-    "export type Feature = {\n  name: string; label: string; kind: 'number' | 'category';\n"
-    "  required: boolean; options?: string[]; min?: number; max?: number;\n};\n\n"
-    "export const FEATURES: Feature[] = [\n" + "\n".join(ts_fields) + "\n];\n\n"
-    "// one real test-set borrower, used by the 'Fill sample' button\n"
-    "export const SAMPLE: Record<string, string | number> = {\n" + sample_ts + "\n};\n",
-    encoding="utf-8")
-
-# one sample row (no target) for API tests - Stage 5 of the lab manual
-Xc_te.head(1).to_csv(ROOT / "data" / "sample_inputs.csv", index=False)
-print("Saved backend/models/model_bundle.joblib and data/sample_inputs.csv")
+print("\nSaved docs/paper_vs_ours.csv and docs/confusion_matrices.png")

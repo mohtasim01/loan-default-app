@@ -1,19 +1,17 @@
-"""Stage 5: run the saved model directly (no Flask) on the sample payload."""
+"""Stage 5: run both saved models directly (no Flask) on the sample payload."""
 from pathlib import Path
 import json
-
-import joblib
-import pandas as pd
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
-bundle = joblib.load(ROOT / "backend/models/model_bundle.joblib")
-with (ROOT / "backend/test_payload.json").open(encoding="utf-8") as f:
-    payload = json.load(f)
+sys.path.insert(0, str(ROOT / "backend"))
+from app import MODELS  # loads model_card.json + both XGBoost JSON models  # noqa: E402
 
-features = bundle["features"]
-assert set(features) == set(payload), "Payload keys must match features"
-frame = pd.DataFrame([[payload[f] for f in features]], columns=features)
-model = bundle["pipeline"]
-print("Prediction:", model.predict(frame).tolist())
-print("Probabilities:", model.predict_proba(frame).tolist())
+payload = json.loads((ROOT / "backend/test_payload.json").read_text(encoding="utf-8"))
+for key, model in MODELS.items():
+    result = model.predict(payload, explain=(key == "leakage_aware"))
+    print(f"{key:15s} probability={result['default_probability']:.4f} "
+          f"threshold={result['threshold']} prediction={result['prediction']}")
+    for item in result.get("explanation", []):
+        print(f"   {item['label']:28s} {item['direction']:15s} ({item['impact']:+.3f})")
 print("PASS: local inference")

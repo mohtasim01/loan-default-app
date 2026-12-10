@@ -1,205 +1,389 @@
 [
   {
     "name": "loan_limit",
+    "label": "Loan limit",
     "kind": "category",
     "options": [
-      "cf",
-      "ncf"
+      {
+        "value": "cf",
+        "label": "Conforming"
+      },
+      {
+        "value": "ncf",
+        "label": "Non-conforming (jumbo)"
+      }
     ]
   },
   {
     "name": "Gender",
+    "label": "Gender",
     "kind": "category",
     "options": [
-      "Female",
-      "Joint",
-      "Male",
-      "Sex Not Available"
+      {
+        "value": "Female",
+        "label": "Female"
+      },
+      {
+        "value": "Joint",
+        "label": "Joint"
+      },
+      {
+        "value": "Male",
+        "label": "Male"
+      },
+      {
+        "value": "Sex Not Available",
+        "label": "Sex Not Available"
+      }
     ]
   },
   {
     "name": "approv_in_adv",
+    "label": "Pre-approved",
     "kind": "category",
     "options": [
-      "nopre",
-      "pre"
+      {
+        "value": "nopre",
+        "label": "No"
+      },
+      {
+        "value": "pre",
+        "label": "Yes, pre-approved"
+      }
     ]
   },
   {
     "name": "loan_type",
+    "label": "Loan type",
     "kind": "category",
     "options": [
-      "type1",
-      "type2",
-      "type3"
+      {
+        "value": "type1",
+        "label": "Type 1 (likely conventional)"
+      },
+      {
+        "value": "type2",
+        "label": "Type 2 (likely FHA)"
+      },
+      {
+        "value": "type3",
+        "label": "Type 3 (likely VA)"
+      }
     ]
   },
   {
     "name": "loan_purpose",
+    "label": "Loan purpose",
     "kind": "category",
     "options": [
-      "p1",
-      "p2",
-      "p3",
-      "p4"
+      {
+        "value": "p1",
+        "label": "Purpose p1"
+      },
+      {
+        "value": "p2",
+        "label": "Purpose p2"
+      },
+      {
+        "value": "p3",
+        "label": "Purpose p3"
+      },
+      {
+        "value": "p4",
+        "label": "Purpose p4"
+      }
     ]
   },
   {
     "name": "Credit_Worthiness",
+    "label": "Credit worthiness",
     "kind": "category",
     "options": [
-      "l1",
-      "l2"
+      {
+        "value": "l1",
+        "label": "Level l1"
+      },
+      {
+        "value": "l2",
+        "label": "Level l2"
+      }
     ]
   },
   {
     "name": "open_credit",
+    "label": "Other open credit",
     "kind": "category",
     "options": [
-      "nopc",
-      "opc"
+      {
+        "value": "nopc",
+        "label": "No open credit"
+      },
+      {
+        "value": "opc",
+        "label": "Has open credit"
+      }
     ]
   },
   {
     "name": "business_or_commercial",
+    "label": "Business / commercial use",
     "kind": "category",
     "options": [
-      "b/c",
-      "nob/c"
+      {
+        "value": "b/c",
+        "label": "Business / commercial"
+      },
+      {
+        "value": "nob/c",
+        "label": "Personal"
+      }
     ]
   },
   {
     "name": "loan_amount",
+    "label": "Loan amount ($)",
     "kind": "number",
     "min": 16500.0,
-    "max": 2596500.0
+    "max": 3576500.0
   },
   {
     "name": "term",
+    "label": "Term (months)",
     "kind": "number",
     "min": 96.0,
     "max": 360.0
   },
   {
     "name": "Neg_ammortization",
+    "label": "Negative amortization",
     "kind": "category",
     "options": [
-      "neg_amm",
-      "not_neg"
+      {
+        "value": "neg_amm",
+        "label": "Yes"
+      },
+      {
+        "value": "not_neg",
+        "label": "No"
+      }
     ]
   },
   {
     "name": "interest_only",
+    "label": "Interest-only",
     "kind": "category",
     "options": [
-      "int_only",
-      "not_int"
+      {
+        "value": "int_only",
+        "label": "Yes"
+      },
+      {
+        "value": "not_int",
+        "label": "No"
+      }
     ]
   },
   {
     "name": "lump_sum_payment",
+    "label": "Balloon (lump-sum) payment",
     "kind": "category",
     "options": [
-      "lpsm",
-      "not_lpsm"
+      {
+        "value": "lpsm",
+        "label": "Yes"
+      },
+      {
+        "value": "not_lpsm",
+        "label": "No"
+      }
     ]
   },
   {
     "name": "property_value",
+    "label": "Property value ($)",
     "kind": "number",
-    "min": 18000.0,
-    "max": 1058000.0
+    "min": 8000.0,
+    "max": 16508000.0
   },
   {
     "name": "occupancy_type",
+    "label": "Occupancy",
     "kind": "category",
     "options": [
-      "ir",
-      "pr",
-      "sr"
+      {
+        "value": "ir",
+        "label": "Investment property"
+      },
+      {
+        "value": "pr",
+        "label": "Primary residence"
+      },
+      {
+        "value": "sr",
+        "label": "Second home"
+      }
     ]
   },
   {
     "name": "total_units",
+    "label": "Housing units",
     "kind": "category",
     "options": [
-      "1U",
-      "2U",
-      "3U",
-      "4U"
+      {
+        "value": "1U",
+        "label": "1 unit"
+      },
+      {
+        "value": "2U",
+        "label": "2 units"
+      },
+      {
+        "value": "3U",
+        "label": "3 units"
+      },
+      {
+        "value": "4U",
+        "label": "4 units"
+      }
     ]
   },
   {
     "name": "income",
+    "label": "Monthly income ($)",
     "kind": "number",
     "min": 0.0,
-    "max": 14100.0
+    "max": 578580.0
   },
   {
     "name": "credit_type",
+    "label": "Credit bureau",
     "kind": "category",
     "options": [
-      "CIB",
-      "CRIF",
-      "EQUI",
-      "EXP"
+      {
+        "value": "CIB",
+        "label": "CIB"
+      },
+      {
+        "value": "CRIF",
+        "label": "CRIF"
+      },
+      {
+        "value": "EQUI",
+        "label": "Equifax (EQUI)"
+      },
+      {
+        "value": "EXP",
+        "label": "Experian (EXP)"
+      }
     ]
   },
   {
     "name": "Credit_Score",
+    "label": "Credit score",
     "kind": "number",
     "min": 500.0,
     "max": 900.0
   },
   {
     "name": "co-applicant_credit_type",
+    "label": "Co-applicant bureau",
     "kind": "category",
     "options": [
-      "CIB",
-      "EXP"
+      {
+        "value": "CIB",
+        "label": "CIB"
+      },
+      {
+        "value": "EXP",
+        "label": "Experian (EXP)"
+      }
     ]
   },
   {
     "name": "age",
+    "label": "Age group",
     "kind": "category",
     "options": [
-      "25-34",
-      "35-44",
-      "45-54",
-      "55-64",
-      "65-74",
-      "<25",
-      ">74"
+      {
+        "value": "25-34",
+        "label": "25-34"
+      },
+      {
+        "value": "35-44",
+        "label": "35-44"
+      },
+      {
+        "value": "45-54",
+        "label": "45-54"
+      },
+      {
+        "value": "55-64",
+        "label": "55-64"
+      },
+      {
+        "value": "65-74",
+        "label": "65-74"
+      },
+      {
+        "value": "<25",
+        "label": "<25"
+      },
+      {
+        "value": ">74",
+        "label": ">74"
+      }
     ]
   },
   {
     "name": "submission_of_application",
+    "label": "Application channel",
     "kind": "category",
     "options": [
-      "not_inst",
-      "to_inst"
+      {
+        "value": "not_inst",
+        "label": "Through a third party"
+      },
+      {
+        "value": "to_inst",
+        "label": "Directly to lender"
+      }
     ]
   },
   {
     "name": "LTV",
+    "label": "Loan-to-value ratio (%)",
     "kind": "number",
-    "min": 36.00746269,
-    "max": 115.2515723
+    "min": 0.967478198,
+    "max": 7831.25
   },
   {
     "name": "Region",
+    "label": "Region",
     "kind": "category",
     "options": [
-      "North",
-      "North-East",
-      "central",
-      "south"
+      {
+        "value": "North",
+        "label": "North"
+      },
+      {
+        "value": "North-East",
+        "label": "North-East"
+      },
+      {
+        "value": "central",
+        "label": "central"
+      },
+      {
+        "value": "south",
+        "label": "south"
+      }
     ]
   },
   {
     "name": "dtir1",
+    "label": "Debt-to-income ratio (%)",
     "kind": "number",
-    "min": 22.0,
-    "max": 57.0
+    "min": 5.0,
+    "max": 61.0
   }
 ]

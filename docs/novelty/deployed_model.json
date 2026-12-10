@@ -1,0 +1,42 @@
+{
+  "leakage_aware": {
+    "file": "leakage_aware_xgb.json",
+    "version": "2.0",
+    "title": "Leakage-aware, cost-sensitive XGBoost (ours)",
+    "threshold": 0.17,
+    "test_metrics": {
+      "accuracy": 0.7988303216615431,
+      "precision": 0.4167424931756142,
+      "recall": 0.6438612933458294,
+      "f1": 0.5059841649788253,
+      "auc": 0.8177232063793999,
+      "tn": 18560,
+      "fp": 3846,
+      "fn": 1520,
+      "tp": 2748,
+      "expected_cost": 11446
+    },
+    "training_rows": 133370,
+    "notes": "15,300 label-determining artefact rows removed; rate_of_interest, Interest_rate_spread, Upfront_charges and credit_type are not used; threshold chosen on validation data to minimise 5*FN + 1*FP."
+  },
+  "paper_baseline": {
+    "file": "paper_baseline_xgb.json",
+    "version": "1.0",
+    "title": "Paper-style XGBoost trained on the leaky data (comparison only)",
+    "threshold": 0.5,
+    "test_metrics": {
+      "accuracy": 0.899004506625412,
+      "precision": 0.9289823447728626,
+      "recall": 0.6390556768558951,
+      "f1": 0.7572156196943973,
+      "auc": 0.8957976533792609,
+      "tn": 22048,
+      "fp": 358,
+      "fn": 2645,
+      "tp": 4683,
+      "expected_cost": 13583
+    },
+    "training_rows": 148670,
+    "notes": "Keeps the artefact rows and credit_type, like the base paper."
+  }
+}

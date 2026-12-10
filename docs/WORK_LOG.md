@@ -39,3 +39,16 @@ Each line has three parts: **What**, then *why* (after the →), then `how` (aft
 26. Add your instructor as a collaborator.
 27. Add a GitHub Actions CI workflow (tests + build).
 28. Deploy the Angular site to GitHub Pages with GitHub Actions.
+
+---
+## Part 6: Novelty, v2 model and fixes (30 Nov 2026)
+29. **Systematic leakage audit** → SHAP showed the bureau name (`credit_type`) dominating the paper-style model, which is suspicious → *`leakage_audit()` flags any group (missing values or a category) with ≥99% or ≤1% default rate.*
+30. **Found label leakage** → every defaulted loan has a missing `Interest_rate_spread` (the paper drops it). A further block of 15,300 rows (EQUI bureau, or missing LTV/property value) is 99.98% default and the paper keeps it → *a one-line rule "EQUI → default" gets 87.0% accuracy with no ML.*
+31. **Honest benchmark** → measures the real performance → *the same paper protocol and 5 models with the artefact rows removed: XGBoost AUC 0.898 → 0.810, recall 0.636 → 0.326.*
+32. **Cost-sensitive learning** → missing a defaulter is the costliest error → *compared class weights, SMOTE and a threshold tuned on validation data, over 5 seeds. The tuned threshold (≈0.17) gives recall 0.365 → 0.656 and cost −18.9%. SMOTE gives no gain.*
+33. **Explainability** → lenders must explain their decisions, and SHAP is also what exposed the leak → *TreeSHAP via XGBoost `pred_contribs`. The API returns the top-6 factors.*
+34. **Portable model artifacts** → pickled scikit-learn bundles break across library versions, and Windows Smart App Control blocked pandas → *models are saved as XGBoost JSON plus a JSON encoder. The API needs only flask, numpy and xgboost.*
+35. **Two served models** → shows the novelty live → *`/predict` returns our model, its explanation and the paper-style model. The UI's "Leakage demo" changes only the bureau to EQUI: the paper-style model goes from 6% to ~100%, ours stays at 6%.*
+36. **Leakage guard-rail tests in CI** → stops the leakage from silently coming back → *`tests/test_leakage_guard.py`. CI now runs all 15 tests.*
+37. **GitHub Pages works with a local backend** → the live site can make real predictions → *CORS enabled. The Pages build calls `http://127.0.0.1:5000`.*
+38. **Documentation** → research paper, demo report and Roman-Urdu script in `docs/final/`. The full write-up is `docs/NOVELTY.md`.

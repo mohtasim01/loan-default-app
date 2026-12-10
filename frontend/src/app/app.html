@@ -1,61 +1,127 @@
 <main class="shell">
   <header>
-    <p class="eyebrow">DevOps Lab · Flask + Angular + XGBoost</p>
-    <h1>Loan Default Risk Checker v2</h1>
-    <p class="sub">Enter a borrower's loan application details. The model estimates how likely the loan is to default.</p>
+    <p class="eyebrow">DevOps Lab · Flask + Angular + XGBoost · v2 leakage-aware</p>
+    <h1>Loan Default Risk Checker</h1>
+    <p class="sub">Enter a loan application. Our <strong>leakage-aware, cost-sensitive</strong> model estimates the
+      default risk, explains <em>why</em>, and is compared with a model trained the way the base paper did.</p>
+    <p class="status" [class.ok]="apiOnline() === true" [class.bad]="apiOnline() === false">
+      @if (apiOnline() === true) { ● API connected }
+      @else if (apiOnline() === false) { ● API offline: run <code>python backend/app.py</code> on this computer }
+      @else { ● Checking API… }
+    </p>
   </header>
 
-  @if (deployedStatic) {
-    <aside class="notice">
-      Static GitHub Pages demo. The form is shown, but predictions only work when Flask and Angular run locally.
-    </aside>
-  }
-
-  <form (ngSubmit)="submit()" class="card">
-    <div class="form-head">
-      <h2>Application details <span class="count">{{ fields.length }} fields</span></h2>
-      <div class="actions">
-        <button type="button" class="ghost" (click)="fillSample()">Fill sample borrower</button>
-        <button type="button" class="ghost" (click)="clear()">Clear</button>
-      </div>
+  <section class="card demo">
+    <h2>Quick demo</h2>
+    <div class="actions">
+      <button type="button" class="ghost" [class.on]="activeSample() === 'low_risk'" (click)="load('low_risk')">Low-risk borrower</button>
+      <button type="button" class="ghost" [class.on]="activeSample() === 'high_risk'" (click)="load('high_risk')">High-risk borrower</button>
+      <button type="button" class="ghost warn" [class.on]="activeSample() === 'bureau_demo'" (click)="load('bureau_demo')">Leakage demo: same borrower, bureau = EQUI</button>
     </div>
-
-    <div class="grid">
-      @for (field of fields; track field.name) {
-        <label>
-          <span>{{ field.label }}</span>
-          @if (field.kind === 'number') {
-            <input type="number" step="any" [name]="field.name"
-                   [min]="field.min ?? null" [max]="field.max ?? null"
-                   [placeholder]="(field.min ?? '') + ' – ' + (field.max ?? '')"
-                   [(ngModel)]="values[field.name]" [required]="field.required" />
-          } @else {
-            <select [name]="field.name" [(ngModel)]="values[field.name]" [required]="field.required">
-              <option [ngValue]="null">Select…</option>
-              @for (option of field.options ?? []; track option) {
-                <option [ngValue]="option">{{ option }}</option>
-              }
-            </select>
-          }
-        </label>
-      }
-    </div>
-
-    <button type="submit" class="primary" [disabled]="loading() || deployedStatic">
-      {{ loading() ? 'Predicting…' : 'Check default risk' }}
-    </button>
-  </form>
+    <p class="muted">The leakage demo changes <strong>only</strong> the credit-bureau name. A bureau name says nothing about
+      the borrower, yet the paper-style model jumps to "default". Our model ignores it.</p>
+  </section>
 
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
   }
 
   @if (result(); as r) {
-    <section class="card result" [class.bad]="r.prediction === 1">
-      <h2>{{ r.label }}</h2>
-      <p class="prob">Default probability: <strong>{{ r.default_probability | percent: '1.1-1' }}</strong></p>
-      <div class="meter"><div class="fill" [style.width.%]="r.default_probability * 100"></div></div>
-      <p class="muted">{{ r.disclaimer }}</p>
+    <section class="results">
+      <article class="card result" [class.bad]="r.prediction === 1">
+        <p class="tag">Our model · v{{ r.model_version }} · leakage-aware + cost-sensitive</p>
+        <h2>{{ r.label }}</h2>
+        <p class="prob">Default probability <strong>{{ r.default_probability | percent: '1.1-1' }}</strong>
+          <span class="band band-{{ r.risk_band }}">{{ r.risk_band }} risk</span></p>
+        <div class="meter">
+          <div class="fill" [style.width.%]="r.default_probability * 100"></div>
+          <div class="cut" [style.left.%]="r.threshold * 100" title="decision threshold"></div>
+        </div>
+        <p class="muted">Decision threshold {{ r.threshold | percent }} (tuned on validation data so that missing a defaulter
+          costs 5× a false alarm).</p>
+
+        <h3>Why? Top factors (TreeSHAP)</h3>
+        <ul class="why">
+          @for (e of r.explanation; track e.feature) {
+            <li>
+              <span class="name">{{ e.label }} <small>= {{ display(e.feature, e.value) }}</small></span>
+              <span class="bar-wrap"><span class="bar" [class.up]="e.impact > 0"
+                [style.width.%]="(e.impact < 0 ? -e.impact : e.impact) / maxImpact(r) * 100"></span></span>
+              <span class="dir" [class.up]="e.impact > 0">{{ e.direction }}</span>
+            </li>
+          }
+        </ul>
+        <p class="muted">Not used by this model: {{ r.ignored_inputs.join(', ') }}</p>
+      </article>
+
+      <article class="card result baseline" [class.bad]="r.baseline.prediction === 1">
+        <p class="tag">Comparison · paper-style model (trained on leaky data)</p>
+        <h2>{{ r.baseline.label }}</h2>
+        <p class="prob">Default probability <strong>{{ r.baseline.default_probability | percent: '1.1-1' }}</strong></p>
+        <div class="meter grey"><div class="fill" [style.width.%]="r.baseline.default_probability * 100"></div></div>
+        @if (r.baseline.prediction !== r.prediction) {
+          <p class="alert">⚠ The two models disagree. Check whether the paper-style model is reacting to the
+            credit bureau (a data artefact) rather than to the borrower.</p>
+        } @else {
+          <p class="muted">Both models agree for this borrower.</p>
+        }
+      </article>
+    </section>
+    <p class="muted center">{{ r.disclaimer }}</p>
+  }
+
+  <form (ngSubmit)="submit()" class="card">
+    <div class="form-head">
+      <h2>Application details <span class="count">{{ fields.length }} fields</span></h2>
+      <div class="actions">
+        <button type="button" class="ghost" (click)="clear()">Clear</button>
+      </div>
+    </div>
+    <div class="grid">
+      @for (field of fields; track field.name) {
+        <label>
+          <span>{{ field.label }}</span>
+          @if (field.kind === 'number') {
+            <input type="number" step="any" [name]="field.name" [min]="field.min ?? null" [max]="field.max ?? null"
+                   [placeholder]="(field.min ?? '') + ' – ' + (field.max ?? '')" [(ngModel)]="values[field.name]" required />
+          } @else {
+            <select [name]="field.name" [(ngModel)]="values[field.name]" required>
+              <option [ngValue]="null">Select…</option>
+              @for (option of field.options ?? []; track option.value) {
+                <option [ngValue]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          }
+        </label>
+      }
+    </div>
+    <button type="submit" class="primary" [disabled]="loading()">
+      {{ loading() ? 'Predicting…' : 'Check default risk' }}
+    </button>
+  </form>
+
+  @if (info(); as i) {
+    <section class="card about">
+      <h2>Model card (hold-out test set)</h2>
+      <table>
+        <thead><tr><th>Model</th><th>Threshold</th><th>Recall</th><th>Precision</th><th>F1</th><th>AUC</th><th>Missed defaulters</th><th>Cost</th></tr></thead>
+        <tbody>
+          @for (key of ['leakage_aware', 'paper_baseline']; track key) {
+            <tr>
+              <td>{{ i[key].title }}</td>
+              <td>{{ i[key].threshold }}</td>
+              <td>{{ i[key].test_metrics.recall | number: '1.3-3' }}</td>
+              <td>{{ i[key].test_metrics.precision | number: '1.3-3' }}</td>
+              <td>{{ i[key].test_metrics.f1 | number: '1.3-3' }}</td>
+              <td>{{ i[key].test_metrics.auc | number: '1.3-3' }}</td>
+              <td>{{ i[key].test_metrics.fn }}</td>
+              <td>{{ i[key].test_metrics.expected_cost }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="muted">The two rows are evaluated on different test sets: the paper-style model's test set still
+        contains the artefact rows, which makes its numbers look better than they really are. See docs/novelty.</p>
     </section>
   }
 </main>

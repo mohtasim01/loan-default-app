@@ -12,6 +12,6 @@ with requests.Session() as session:
     response = session.post("http://127.0.0.1:5000/predict", json=payload, timeout=60)
 
 print("HTTP Status:", response.status_code)
-print("Response:", response.text)
+print(json.dumps(response.json(), indent=2))
 response.raise_for_status()
 print("PASS: API request")

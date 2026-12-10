@@ -62,3 +62,9 @@ Confusion matrices for all 5 models: `docs/confusion_matrices.png`
 
 ## Model deployed in the app
 For the app, the preprocessing and an XGBoost model are saved together as one sklearn `Pipeline`. It uses a median imputer and one-hot encoding, so the API can accept raw form values. Its test-set scores are accuracy 0.899, precision 0.940, recall 0.633, F1 0.757 and AUC 0.897. It is saved as `backend/models/model_bundle.joblib`.
+
+---
+## Update (30 Nov 2026): leakage found in the dataset
+While explaining the reproduced model we found that the base paper's data still contains a
+label-determining artefact: EQUI bureau or missing LTV/property value, 15,300 rows, 99.98% default.
+The honest performance is lower (XGBoost AUC 0.810 instead of 0.898). See **`docs/NOVELTY.md`**.
