@@ -1,0 +1,18 @@
+# Used by the BACKEND build (its build context is the project root).
+# Keeps big/unneeded folders out of the build, so builds are fast and images small.
+.git/
+.github/
+.venv/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+data/
+notebooks/
+frontend/
+docs/*
+!docs/feature_schema.json
+backend/tests/
+backend/models/model_bundle.joblib
+*.docx
+*.pdf
+*.csv

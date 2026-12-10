@@ -1,0 +1,6 @@
+# Never copy local installs/builds into the image; the Dockerfile makes fresh ones
+node_modules/
+dist/
+.angular/
+.vscode/
+*.log

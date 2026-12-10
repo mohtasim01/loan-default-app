@@ -39,3 +39,12 @@ jobs:
         with:
           name: angular-build
           path: frontend/dist/
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build        # builds backend + frontend images
+      - run: docker compose up -d
+      - run: sleep 25 && curl -f http://localhost:5000/health && curl -f http://localhost:8080
+      - run: docker compose down

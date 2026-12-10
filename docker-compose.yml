@@ -1,0 +1,42 @@
+# ---------------------------------------------------------------------------
+# Runs the whole app (backend + frontend) with ONE command:
+#     docker compose up --build        (start)
+#     docker compose down              (stop and remove the containers)
+# Then open http://localhost:8080
+# ---------------------------------------------------------------------------
+name: loan-default-app
+
+services:
+  backend:
+    build:
+      context: .                     # project root (the API also needs docs/feature_schema.json)
+      dockerfile: backend/Dockerfile
+    image: loan-default-backend:latest
+    ports:
+      - "5000:5000"                  # laptop:container (GitHub Pages also uses this)
+    networks:
+      - loan-net
+    healthcheck:                     # Docker calls /health to know when the API is ready
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend                # uses frontend/Dockerfile (Angular build + nginx)
+    image: loan-default-frontend:latest
+    ports:
+      - "8080:80"                    # open http://localhost:8080
+    networks:
+      - loan-net
+    depends_on:
+      backend:
+        condition: service_healthy   # start only after the API passes its health check
+    restart: unless-stopped
+
+# Shared private network: containers reach each other by service name (backend, frontend)
+networks:
+  loan-net:
+    driver: bridge
